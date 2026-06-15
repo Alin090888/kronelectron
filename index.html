@@ -341,11 +341,30 @@ footer p{font-size:0.8rem;color:#4A5060}
 </footer>
 
 <script>
-document.getElementById('contactForm').addEventListener('submit', function(e) {
+var form = document.getElementById('contactForm');
+form.onsubmit = function(e) {
   e.preventDefault();
-  document.getElementById('successMsg').style.display = 'block';
-  this.querySelector('.submit-btn').style.display = 'none';
-});
+  var btn = form.querySelector('.submit-btn');
+  btn.textContent = 'Se trimite...';
+  btn.disabled = true;
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', 'https://formspree.io/f/xjgdlgpq');
+  xhr.setRequestHeader('Accept', 'application/json');
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+      if (xhr.status === 200) {
+        document.getElementById('successMsg').style.display = 'block';
+        btn.style.display = 'none';
+        form.reset();
+      } else {
+        btn.textContent = 'Eroare — incearca din nou';
+        btn.disabled = false;
+      }
+    }
+  };
+  var data = new FormData(form);
+  xhr.send(data);
+};
 </script>
 </body>
 </html>
